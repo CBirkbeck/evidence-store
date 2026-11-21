@@ -4,11 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "evidence-store"
-version = "0.7.2"
+version = "0.7.3"
 description = "An S3 evidence store in a GitHub repository: issue forms, intake, checks"
 requires-python = ">=3.11"
 license = {text = "Apache-2.0"}
-dependencies = ["evidence-core @ git+https://github.com/LeanTrustBuilders/evidence-core@v0.16.1"]
+dependencies = ["evidence-core @ git+https://github.com/LeanTrustBuilders/evidence-core@v0.17.0"]
 
 [project.scripts]
 evidence-store = "evidence_store.cli:main"
