@@ -74,7 +74,7 @@ class CarriesTests(unittest.TestCase):
         store = str(self.repo / "evidence")
         run("carries", "--store", store, "--dataset", str(V / "fixture-b"),
             "--bridges-dataset", str(V / "fixture-bridges"), "--write")
-        path = next((self.repo / "evidence").rglob("*.jsonl"))
+        path = next(p for p in (self.repo / "evidence").rglob("*.jsonl") if '"carry"' in p.read_text())
         rows = [json.loads(l) for l in path.read_text().splitlines() if l.strip()]
         forged = [dict(r, via=dict(r["via"], theorem="Fixture.Bridges.FromA.goal.Fixture.double")) if r["kind"] == "carry" else r
                   for r in rows]
