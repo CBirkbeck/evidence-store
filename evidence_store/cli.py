@@ -384,7 +384,7 @@ def main(argv: list[str] | None = None) -> int:
     q.add_argument("--claim", action="append", default=[], help="a claim the store is about")
     q.add_argument("--labels", action="store_true", help="also create the labels (needs gh)")
     q.add_argument("--ref", default=ACTIONS_REF,
-                   help="the revision of evidence-store the workflows run: a tag (v0.7.3), or main")
+                   help="the revision of evidence-store the workflows run: a tag (v0.8.0), or main")
     q.set_defaults(fn=cmd_init)
 
     q = sub.add_parser("intake", help="records from issues and comments")
