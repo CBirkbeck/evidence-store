@@ -1,0 +1,39 @@
+name: Evidence carries
+description: >-
+  Adds to the store the carries (S3) that the latest datasets of the bridges repositories its
+  store.json lists justify, and pushes them as the store's carrier: a GitHub App, whose installation
+  token the checkout must have been made with. The evidence check then checks them.
+inputs:
+  store:
+    description: The store's directory.
+    default: evidence
+  ref:
+    description: The revision of evidence-store to run.
+    default: main
+  token:
+    description: An installation token of the store's carrier App (actions/create-github-app-token).
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - name: evidence-store
+      shell: bash
+      run: pip install -q "git+https://github.com/LeanTrustBuilders/evidence-store@${{ inputs.ref }}"
+    - name: Add the carries and push them
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        STORE: ${{ inputs.store }}
+      run: |
+        set -euo pipefail
+        evidence-store carries --store "$STORE" --write
+        if [ -z "$(git status --porcelain -- "$STORE")" ]; then exit 0; fi
+        login=$(python3 -c "import json, sys; print(json.load(open(sys.argv[1]))['carrier']['id'])" "$STORE/store.json")
+        id=$(gh api "users/$login" --jq .id)
+        git add -- "$STORE"
+        git -c user.name="$login" -c user.email="$id+$login@users.noreply.github.com" \
+          commit -q -m "Carries by the bridges of $(python3 -c "import json, sys; print(', '.join(b['repo'] for b in json.load(open(sys.argv[1]))['bridges']))" "$STORE/store.json")"
+        git push -q origin "HEAD:$GITHUB_REF_NAME"

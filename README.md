@@ -95,13 +95,35 @@ checked the same way; the intake bot writes records for the accounts whose issue
 `evidence-store add FILE` puts the records of a file (a reader's export from a page, say) into the
 store, each checked and given its id, for such a pull request.
 
+## Carries
+
+When the library updates a dependency that rewrote definitions underneath reviewed declarations, a
+**carry** (S3) moves a review to the new version, citing a bridge: a theorem that the old version
+equals the new one, in a bridges repository such as
+[mathlib-bridges](https://github.com/LeanTrustBuilders/mathlib-bridges). A store takes carries when
+its `store.json` names the bridges repositories and the carrier:
+
+```json
+"bridges": [{"repo": "LeanTrustBuilders/mathlib-bridges", "datasets": {"tag": "dataset-{commit12}"}}],
+"carrier": {"kind": "github", "id": "<app>[bot]"}
+```
+
+The carrier is a GitHub App installed on the store's repository, with its id and private key as the
+secrets `BRIDGES_APP_ID` and `BRIDGES_APP_KEY`; `init` then also writes `evidence-carries.yml`,
+which runs daily, on demand and on a `bridges` repository dispatch. It runs `evidence-store carries
+--write` with the latest datasets of the library and of each bridges repository, and pushes the
+carries as the App. The check refuses a carry by anyone else, of a record the store does not hold,
+or that its bridge's dataset does not justify: it downloads that dataset at the commit the carry
+cites.
+
 ## Command line
 
 ```
 evidence-store init    --repo OWNER/NAME --root ROOT --name NAME [--pages-workflow FILE] [--claim NAME] [--labels] [--ref REV]
 evidence-store intake  --repo OWNER/NAME --outcome FILE [--event PATH --event-name NAME] [--sweep-days N]
 evidence-store apply   --repo OWNER/NAME --outcome FILE
-evidence-store check   [--base REV] [--author LOGIN]
+evidence-store check   [--base REV] [--author LOGIN] [--bridges-dataset DIR …]
+evidence-store carries [--store evidence] [--dataset DIR] [--bridges-dataset DIR …] [--write]
 evidence-store add     FILE [--store evidence]
 evidence-store dataset [--commit SHA | --all] --out DIR [--store evidence] [--repo OWNER/NAME --tag 'dataset-{commit12}']
 evidence-store fetch-imports --out DIR [--store evidence]
@@ -112,8 +134,8 @@ evidence-store submit | challenge | test | name | comment | status   (above)
 a store, where `--repo` and `--tag` say. `fetch-imports` fetches the stores `store.json` imports
 (`imports`, S3's "Imported records") into a directory, each at the commit its `ref` names or its
 default branch, with `imports.json` saying which; a view then reads them beside the store's own
-records (evidence-core's `with_imports`, and `--imports DIR` for `referee-site`). The composite actions `LeanTrustBuilders/evidence-store/intake`
-and `…/check` are what the generated workflows run. `intake` reads, commits the records, then replies
+records (evidence-core's `with_imports`, and `--imports DIR` for `referee-site`). The composite actions `LeanTrustBuilders/evidence-store/intake`,
+`…/check` and `…/carry` are what the generated workflows run. `intake` reads, commits the records, then replies
 on the issues, so a reply never announces a record the store did not keep; with `pages-workflow`, it
 then runs that workflow to rebuild a page.
 
