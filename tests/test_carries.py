@@ -91,6 +91,19 @@ class CarriesTests(unittest.TestCase):
                         "--bridges-dataset", str(V / "fixture-restored"))
         self.assertEqual(code, 0, out)
 
+    def test_the_carries_workflow(self):
+        """With an App as carrier, the workflow takes its token; with github-actions[bot], none is needed."""
+        store = self.repo / "evidence"
+        wf = self.repo / ".github" / "workflows" / "evidence-carries.yml"
+        for carrier, app in ((BOT, True), ("github-actions[bot]", False)):
+            config = json.loads((store / "store.json").read_text())
+            config["carrier"]["id"] = carrier
+            (store / "store.json").write_text(json.dumps(config))
+            self.assertEqual(run("init", "--repo", "owner/lib", "--root", "Fixture", "--dir", str(self.repo),
+                                 "--ref", "v0")[0], 0)
+            text = wf.read_text()
+            self.assertEqual(("create-github-app-token" in text, "contents: write" in text), (app, not app))
+
     def test_a_forged_carry_is_refused(self):
         store = str(self.repo / "evidence")
         run("carries", "--store", store, "--dataset", str(V / "fixture-b"),

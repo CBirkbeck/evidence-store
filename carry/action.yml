@@ -1,8 +1,9 @@
 name: Evidence carries
 description: >-
   Adds to the store the carries (S3) that the latest datasets of the bridges repositories its
-  store.json lists justify, and pushes them as the store's carrier: a GitHub App, whose installation
-  token the checkout must have been made with. The evidence check then checks them.
+  store.json lists justify, checks them as the evidence check would, and pushes them as the store's
+  carrier: `github-actions[bot]`, with the workflow's own token, or a GitHub App, with an installation
+  token the checkout was made with.
 inputs:
   store:
     description: The store's directory.
@@ -11,8 +12,10 @@ inputs:
     description: The revision of evidence-store to run.
     default: main
   token:
-    description: An installation token of the store's carrier App (actions/create-github-app-token).
-    required: true
+    description: >-
+      A token that can push to the repository and read releases: the workflow's own (for a store
+      whose carrier is github-actions[bot]) or an installation token of the store's carrier App.
+    default: ${{ github.token }}
 runs:
   using: composite
   steps:
@@ -22,7 +25,7 @@ runs:
     - name: evidence-store
       shell: bash
       run: pip install -q "git+https://github.com/LeanTrustBuilders/evidence-store@${{ inputs.ref }}"
-    - name: Add the carries and push them
+    - name: Add the carries, check them, push them
       shell: bash
       env:
         GH_TOKEN: ${{ inputs.token }}
@@ -32,6 +35,8 @@ runs:
         evidence-store carries --store "$STORE" --write
         if [ -z "$(git status --porcelain -- "$STORE")" ]; then exit 0; fi
         login=$(python3 -c "import json, sys; print(json.load(open(sys.argv[1]))['carrier']['id'])" "$STORE/store.json")
+        # The evidence check, before pushing: a push with the workflow's own token starts no workflow.
+        evidence-store check --store "$STORE" --base HEAD --author "$login"
         id=$(gh api "users/$login" --jq .id)
         git add -- "$STORE"
         git -c user.name="$login" -c user.email="$id+$login@users.noreply.github.com" \

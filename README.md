@@ -108,14 +108,16 @@ and the carrier:
 
 ```json
 "bridges": [{"repo": "LeanMachineLearning/bridges", "datasets": {"tag": "dataset-{commit12}"}}],
-"carrier": {"kind": "github", "id": "<app>[bot]"}
+"carrier": {"kind": "github", "id": "github-actions[bot]"}
 ```
 
-The carrier is a GitHub App installed on the store's repository, with its id and private key as the
-secrets `BRIDGES_APP_ID` and `BRIDGES_APP_KEY`; `init` then also writes `evidence-carries.yml`,
-which runs daily, on demand and on a `bridges` repository dispatch. It runs `evidence-store carries
---write` with the latest datasets of the library and of each bridges repository, and pushes the
-carries as the App. The check refuses a carry by anyone else, of a record the store does not hold,
+The carrier is `github-actions[bot]`, which needs nothing but the workflow's own token, or a GitHub
+App installed on the store's repository (its login, `<app>[bot]`), with its id and private key as the
+secrets `BRIDGES_APP_ID` and `BRIDGES_APP_KEY`. `init` then also writes `evidence-carries.yml`, which
+runs daily, on demand and on a `bridges` repository dispatch. It runs `evidence-store carries
+--write` with the latest datasets of the library and of each bridges repository, checks the carries
+as the evidence check would (a push with the workflow's token starts no workflow), and pushes them as
+the carrier. The check refuses a carry by anyone else, of a record the store does not hold,
 or that its bridge's dataset does not justify: it downloads that dataset at the commit the carry
 cites.
 
