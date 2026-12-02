@@ -290,7 +290,8 @@ def cmd_carries(args) -> int:
     at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     carries = [c for (repo, _), ds in bridges.items() for c in br.plan(store.records, now, ds, repo, by, at)]
     for c in carries:
-        print(f"{c['target']}  {c['subject']['name']}  via {c['via']['repo']} {c['via']['theorem']}")
+        via = c["via"].get("theorem") or ", ".join(c["via"]["bridges"])
+        print(f"{c['target']}  {c['subject']['name']}  {c['relation']}, via {c['via']['repo']}: {via}")
     if args.write and carries:
         store.add(carries)
     print(f"{len(carries)} carries" + (" added" if args.write else ""))

@@ -70,6 +70,27 @@ class CarriesTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("but the change is by someone", out)
 
+    def test_a_restored_carry(self):
+        """A review of A's `double_triple`, which reads the same in B but rests on `double`: carried
+        through `double`'s bridge, its hash with `double` restored being A's (fixture-restored)."""
+        review = {"schema": rec.SCHEMA, "kind": "review", "verdict": "accept", "rubric": "ltb-rubric/1",
+                  "subject": rec.subject_from_decl(A.by_name["Fixture.double_triple"], A),
+                  "by": {"kind": "person", "identity": {"kind": "github", "id": "tester"}},
+                  "at": "2026-09-25T11:00:00Z"}
+        store = str(self.repo / "evidence")
+        sto.Store.load(store).add([review])
+        self.git("add", "-A")
+        self.git("-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "another review")
+        code, out = run("carries", "--store", store, "--dataset", str(V / "fixture-b"),
+                        "--bridges-dataset", str(V / "fixture-restored"), "--write")
+        self.assertEqual(code, 0, out)
+        carries = {r["subject"]["name"]: r for r in sto.Store.load(store).records if r["kind"] == "carry"}
+        c = carries["Fixture.double_triple"]
+        self.assertEqual((c["relation"], c["via"]["bridges"]), ("eq", ["Fixture.Bridges.FromA.bridge.Fixture.double"]))
+        code, out = run("check", "--repo-dir", str(self.repo), "--base", "HEAD", "--author", BOT,
+                        "--bridges-dataset", str(V / "fixture-restored"))
+        self.assertEqual(code, 0, out)
+
     def test_a_forged_carry_is_refused(self):
         store = str(self.repo / "evidence")
         run("carries", "--store", store, "--dataset", str(V / "fixture-b"),

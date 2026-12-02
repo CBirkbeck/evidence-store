@@ -98,13 +98,16 @@ store, each checked and given its id, for such a pull request.
 ## Carries
 
 When the library updates a dependency that rewrote definitions underneath reviewed declarations, a
-**carry** (S3) moves a review to the new version, citing a bridge: a theorem that the old version
-equals the new one, in a bridges repository such as
-[mathlib-bridges](https://github.com/LeanTrustBuilders/mathlib-bridges). A store takes carries when
-its `store.json` names the bridges repositories and the carrier:
+**carry** (S3) moves a review to the new version, citing bridges: theorems that the old version of a
+rewritten definition equals the new one ([mathlib-bridges](https://github.com/LeanTrustBuilders/mathlib-bridges)).
+A reviewed declaration that reads the same is carried when, with those definitions keeping their old
+hashes, its hash is the review's: a bridges repository holding the library and the bridges
+([LeanMachineLearning/bridges](https://github.com/LeanMachineLearning/bridges)) publishes these
+hashes in its dataset. A store takes carries when its `store.json` names the bridges repositories
+and the carrier:
 
 ```json
-"bridges": [{"repo": "LeanTrustBuilders/mathlib-bridges", "datasets": {"tag": "dataset-{commit12}"}}],
+"bridges": [{"repo": "LeanMachineLearning/bridges", "datasets": {"tag": "dataset-{commit12}"}}],
 "carrier": {"kind": "github", "id": "<app>[bot]"}
 ```
 
